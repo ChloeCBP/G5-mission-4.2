@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Sweet Slice Donut Shop</title>
+<style>
+  :root{
+    --pink:#FF8FAB;
+    --pink-dark:#E8598B;
+    --cream:#FFF6EC;
+    --brown:#5C3A21;
+    --brown-light:#8A5A3B;
+    --mint:#5FB98A;
+    --yellow:#FFC94A;
+    --red:#E8615A;
+    --white:#FFFFFF;
+    --shadow:0 8px 20px rgba(92,58,33,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  html{height:100%;}
+  body{
+    font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif;
+    background:#F3E7DC;
+    height:100vh;
+    height:100dvh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    color:var(--brown);
+  }
+  body.theme-night{
+    --cream:#241B33;
+    --white:#372B54;
+    --brown:#F1E9FF;
+    --brown-light:#C9BEE8;
+    --shadow:0 8px 24px rgba(0,0,0,0.5);
+  }
+  .app{
+    width:100%;
+    max-width:none;
+    height:100vh;
+    height:100dvh;
+    background:var(--cream);
+    overflow:hidden;
+    position:relative;
+    transition:background .3s ease;
+  }
+  .screen{
+    display:none;flex-direction:column;
+    position:relative;z-index:2;
+    height:calc(100% - 23vh);
+    overflow-y:auto;
+    width:min(560px, 90%);
+    margin:12vh auto 11vh auto;
+    padding:20px;
+    background:rgba(255,255,255,0.96);
+    border-radius:26px;
+    box-shadow:0 14px 34px rgba(0,0,0,0.18);
+  }
+  .screen.active{display:flex;}
+  body.theme-night .screen{background:rgba(30,22,48,0.94);box-shadow:0 10px 26px rgba(0,0,0,0.5);}
+
+  /* ---------- SHOP BACKDROP (persistent full-screen decor, uses real art once purchased) ---------- */
+  #shop-backdrop{
+    position:absolute;
+    top:0;left:0;width:100%;height:100%;
+    overflow:hidden;
+    z-index:1;
+    pointer-events:none;
+  }
+  .backdrop-item{position:absolute;pointer-events:none;}
+  .backdrop-item img{display:block;width:100%;height:auto;}
+  .backdrop-lights{top:0;left:0;width:100%;z-index:1;}
+  .backdrop-window{top:8%;left:1%;width:26%;z-index:2;}
+  @media (min-width: 950px){
+    .backdrop-window{top:40%;left:1%;width:24%;}
+  }
+  .backdrop-plants{top:4px;left:2px;width:30%;z-index:3;}
+  .backdrop-sign{top:6px;right:2px;width:25%;z-index:2;}
+  @media (min-width: 950px){
+    .backdrop-sign{top:30%;right:1%;width:22%;}
+  }
+  .backdrop-shelf{bottom:6px;left:4px;width:34%;z-index:2;}
+  .backdrop-register{bottom:6px;right:4px;width:30%;z-index:2;}
+  .backdrop-chair{bottom:2px;left:9%;width:25%;z-index:3;}
+
+  h1,h2,h3{margin:0 0 6px;}
+  p{margin:0 0 10px;line-height:1.4;}
+  .btn{
+    display:block;width:100%;
+    border:none;border-radius:16px;
+    padding:14px 18px;
+    font-size:16px;font-weight:bold;
+    font-family:inherit;
+    cursor:pointer;
+    margin-bottom:10px;
+    transition:transform .1s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--pink-dark);color:var(--white);box-shadow:0 4px 0 #b8355f;}
+  .btn-secondary{background:var(--yellow);color:var(--brown);box-shadow:0 4px 0 #d99f24;}
+  .btn-mint{background:var(--mint);color:var(--white);box-shadow:0 4px 0 #3d8563;}
+  .btn-text{background:transparent;color:var(--brown-light);text-decoration:underline;font-weight:normal;font-size:14px;padding:6px;box-shadow:none;}
+  .btn:disabled{opacity:0.45;cursor:default;transform:none;}
+
+  /* ---------- TITLE ---------- */
+  #screen-title{align-items:center;justify-content:center;text-align:center;}
+  .title-emoji{font-size:72px;line-height:1;margin-bottom:6px;}
+  #screen-title h1{font-size:34px;color:var(--pink-dark);}
+  .tagline{font-size:16px;color:var(--brown-light);margin-bottom:22px;}
+  .title-wrap{width:100%;}
+
+  /* ---------- TUTORIAL ---------- */
+  .tutorial-wrap{flex:1;display:flex;flex-direction:column;}
+  .tutorial-slide{
+    flex:1;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:10px 6px;
+  }
+  .tut-emoji{font-size:64px;margin-bottom:14px;}
+  .tut-title{font-size:23px;color:var(--pink-dark);margin-bottom:8px;}
+  .tut-text{font-size:17px;color:var(--brown);}
+  .tutorial-dots{display:flex;justify-content:center;gap:6px;margin:10px 0;}
+  .dot{width:8px;height:8px;border-radius:50%;background:#E9D3BE;}
+  .dot.active{background:var(--pink-dark);width:20px;border-radius:5px;}
+  .tutorial-btns{display:flex;gap:10px;}
+  .tut-btn{flex:1;border:none;border-radius:14px;padding:12px;font-weight:bold;font-family:inherit;font-size:15px;cursor:pointer;background:#EFE0CC;color:var(--brown);}
+  .tut-btn.tut-next{background:var(--pink-dark);color:var(--white);}
+  .tut-skip{background:none;border:none;color:var(--brown-light);text-decoration:underline;margin-top:10px;font-size:13px;cursor:pointer;font-family:inherit;align-self:center;}
+
+  /* ---------- DAY / ORDER SCREEN ---------- */
+  .practice-banner{background:var(--mint);color:var(--white);text-align:center;padding:8px;border-radius:14px;margin-bottom:12px;font-weight:bold;font-size:13px;}
+  .day-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .day-header .pill{background:var(--white);border-radius:22px;padding:8px 16px;font-size:16px;font-weight:bold;box-shadow:0 2px 4px rgba(0,0,0,0.08);}
+  .customer-card{background:var(--white);border-radius:18px;padding:10px;display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
+  .customer-emoji{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--cream);box-shadow:0 2px 4px rgba(0,0,0,0.12);}
+  .customer-emoji-fallback{width:52px;height:52px;border-radius:50%;background:#F1E4D2;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+  .customer-name{font-weight:bold;color:var(--pink-dark);font-size:16px;margin-bottom:4px;}
+  .customer-line{font-size:clamp(17px, 3.6vw, 27px);color:var(--brown);line-height:1.3;}
+
+  .donut-stage{display:flex;justify-content:center;margin:2px 0 6px;}
+  .donut{
+    width:clamp(85px, 11vh, 165px);height:clamp(85px, 11vh, 165px);border-radius:50%;
+    position:relative;
+    background:#F1E4D2;
+    box-shadow:inset 0 -8px 14px rgba(0,0,0,0.12), inset 0 6px 10px rgba(255,255,255,0.35);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .25s ease;
+  }
+  .donut.donut-wrong{background:#E9D3BE;}
+  .donut.donut-unanswered{background:#F1E4D2;}
+  .donut::after{
+    content:'';
+    width:clamp(30px, 4.2vh, 52px);height:clamp(30px, 4.2vh, 52px);border-radius:50%;
+    background:var(--cream);
+    box-shadow:inset 0 4px 8px rgba(0,0,0,0.1);
+  }
+  .donut.pop{animation:pop .45s ease;}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.18) rotate(-4deg);}100%{transform:scale(1);}}
+  .donut-layer{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;pointer-events:none;}
+  .donut-layer-flavor{z-index:1;}
+
+  .question-box{background:var(--white);border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
+  .question-text{font-size:clamp(17px, 3.6vw, 27px);font-weight:bold;color:var(--brown);line-height:1.3;}
+
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
+  .choice-btn{
+    background:var(--white);border:2px solid #EFDFC9;border-radius:14px;
+    padding:13px 8px;font-size:clamp(16px, 3.1vw, 22px);font-weight:bold;color:var(--brown);
+    cursor:pointer;font-family:inherit;text-align:center;
+  }
+  .choice-btn:active{transform:scale(0.97);}
+  .choice-btn.correct{background:#DFF5E7;border-color:var(--mint);color:#2C6B48;}
+  .choice-btn.wrong{background:#FBE2E1;border-color:var(--red);color:#a83a35;}
+  .choice-btn.dimmed{opacity:0.55;}
+  .choice-btn[disabled]{cursor:default;}
+
+  .feedback{background:var(--white);border-radius:16px;padding:14px;margin-top:auto;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
+  .feedback-title{font-weight:bold;font-size:17px;margin-bottom:4px;}
+  .feedback-title.good{color:#2C6B48;}
+  .feedback-title.bad{color:#a83a35;}
+  .feedback-explain{font-size:15px;color:var(--brown-light);margin-bottom:8px;line-height:1.4;}
+  .coin-earn{font-size:15px;color:var(--yellow);font-weight:bold;}
+
+  /* ---------- DAY SUMMARY ---------- */
+  #screen-daysummary{align-items:center;text-align:center;justify-content:center;}
+  .summary-emoji{font-size:56px;margin-bottom:6px;}
+  .summary-card{background:var(--white);border-radius:16px;padding:16px;width:100%;margin:14px 0;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
+  .summary-row{display:flex;justify-content:space-between;font-size:16px;padding:6px 0;border-bottom:1px dashed #EEE0CC;}
+  .summary-row:last-child{border-bottom:none;}
+
+  /* ---------- SHOP ---------- */
+  .shop-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .shop-tabs{display:flex;gap:8px;margin-bottom:10px;}
+  .shop-tab{flex:1;padding:8px 4px;text-align:center;border-radius:12px;background:#EFE0CC;font-weight:bold;font-size:13px;cursor:pointer;}
+  .shop-tab.active{background:var(--pink-dark);color:var(--white);}
+  .shop-list{flex:1;overflow-y:auto;margin-bottom:10px;}
+  .shop-item{display:flex;align-items:center;gap:10px;background:var(--white);border-radius:14px;padding:10px;margin-bottom:8px;box-shadow:0 2px 4px rgba(0,0,0,0.05);}
+  .shop-item-icon{font-size:26px;width:34px;text-align:center;}
+  .shop-item-info{flex:1;}
+  .shop-item-name{font-weight:bold;font-size:15px;}
+  .shop-item-status{font-size:13px;color:var(--brown-light);}
+  .shop-item-btn{background:var(--mint);color:var(--white);border:none;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:bold;cursor:pointer;}
+  .shop-item-btn:disabled{background:#CFCFCF;cursor:default;}
+  .shop-item.owned{opacity:0.6;}
+
+  .footer-btn{margin-top:auto;}
+
+  /* ---------- NIGHT BAKERY: overrides for hardcoded (non-variable) colors ---------- */
+  body.theme-night .dot{background:#4A3B70;}
+  body.theme-night .dot.active{background:var(--pink-dark);}
+  body.theme-night .tut-btn{background:#3A2C58;color:var(--brown);}
+  body.theme-night .tut-btn.tut-next{background:var(--pink-dark);color:#fff;}
+  body.theme-night .customer-emoji-fallback{background:#3A2C58;}
+  body.theme-night .choice-btn{border-color:#4A3B70;}
+  body.theme-night .choice-btn.correct{background:#28422F;border-color:var(--mint);color:#9FE8B8;}
+  body.theme-night .choice-btn.wrong{background:#4A2A2A;border-color:var(--red);color:#F5B8B0;}
+  body.theme-night .feedback-title.good{color:#9FE8B8;}
+  body.theme-night .feedback-title.bad{color:#F5B8B0;}
+  body.theme-night .summary-row{border-bottom-color:#4A3B70;}
+  body.theme-night .shop-tab{background:#3A2C58;}
+  body.theme-night .shop-item-btn:disabled{background:#4A3B70;color:#8A7BAA;}
+  body.theme-night .donut{background:#3A2C58;}
+  body.theme-night .donut.donut-wrong{background:#4A3B70;}
+  body.theme-night .donut.donut-unanswered{background:#3A2C58;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="shop-backdrop"></div>
+
+  <!-- TITLE -->
+  <div id="screen-title" class="screen active">
+    <div class="title-wrap">
+      <div class="title-emoji">🍩</div>
+      <h1>Sweet Slice<br>Donut Shop</h1>
+      <p class="tagline">Open your own donut shop! Solve fraction &amp; decimal orders to keep every customer smiling.</p>
+      <button class="btn btn-primary" onclick="startNewGame()">New Game</button>
+      <button class="btn btn-secondary" id="btn-continue" onclick="continueGame()" style="display:none">Continue</button>
+      <button class="btn btn-text" onclick="openTutorialFromTitle()">How to Play</button>
+      <button class="btn btn-text" id="btn-reset" onclick="resetGame()" style="display:none">Reset Progress</button>
+    </div>
+  </div>
+
+  <!-- TUTORIAL -->
+  <div id="screen-tutorial" class="screen">
+    <div class="tutorial-wrap">
+      <div class="tutorial-slide" id="tutorial-slide"></div>
+      <div class="tutorial-dots" id="tutorial-dots"></div>
+      <div class="tutorial-btns">
+        <button class="tut-btn" id="tut-back" onclick="tutNav(-1)">◀ Back</button>
+        <button class="tut-btn tut-next" id="tut-next" onclick="tutNav(1)">Next ▶</button>
+      </div>
+      <button class="tut-skip" onclick="endTutorial()">Skip Tutorial</button>
+    </div>
+  </div>
+
+  <!-- ORDER SCREEN (shared by practice + live days) -->
+  <div id="screen-day" class="screen">
+    <div class="practice-banner" id="practice-banner" style="display:none">
+      🎓 PRACTICE ORDER — try it out!
+      <div><button class="tut-skip" style="color:#fff;margin-top:4px;" onclick="skipPractice()">Skip Practice ▶</button></div>
+    </div>
+    <div class="day-header" id="day-header">
+      <div class="pill" id="pill-day">Day 1</div>
+      <div class="pill" id="pill-order">Order 1/4</div>
+      <div class="pill" id="pill-coins">🪙 0</div>
+    </div>
+    <div class="customer-card">
+      <img class="customer-emoji" id="cust-emoji" src="" alt="" onerror="this.style.display='none'; document.getElementById('cust-emoji-fallback').style.display='flex';">
+      <div class="customer-emoji-fallback" id="cust-emoji-fallback" style="display:none;">🐾</div>
+      <div>
+        <div class="customer-name" id="cust-name">Customer</div>
+        <div class="customer-line" id="cust-line">Order text goes here.</div>
+      </div>
+    </div>
+    <div class="donut-stage"><div class="donut" id="donut-visual"></div></div>
+    <div class="question-box">
+      <div class="question-text" id="question-text">Question goes here?</div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback" style="display:none">
+      <div class="feedback-title" id="feedback-title"></div>
+      <div class="feedback-explain" id="feedback-explain"></div>
+      <div class="coin-earn" id="feedback-coins"></div>
+      <button class="btn btn-primary" id="btn-next-order" onclick="nextOrder()" style="margin-top:10px;">Next Customer ▶</button>
+    </div>
+  </div>
+
+  <!-- DAY SUMMARY -->
+  <div id="screen-daysummary" class="screen">
+    <div class="summary-emoji">🎉</div>
+    <h2 id="summary-title">Day 1 Complete!</h2>
+    <p class="tagline">Great work running the shop today.</p>
+    <div class="summary-card">
+      <div class="summary-row"><span>Orders served</span><span id="sum-orders"></span></div>
+      <div class="summary-row"><span>Correct answers</span><span id="sum-correct"></span></div>
+      <div class="summary-row"><span>Coins earned today</span><span id="sum-coins"></span></div>
+      <div class="summary-row"><span>Total coins</span><span id="sum-total-coins"></span></div>
+    </div>
+    <button class="btn btn-primary" onclick="goToScreen('shop')">Go to Shop 🛍️</button>
+  </div>
+
+  <!-- SHOP -->
+  <div id="screen-shop" class="screen">
+    <div class="shop-header">
+      <h2 style="margin:0;">Shop Upgrades</h2>
+      <div class="pill" id="shop-coins">🪙 0</div>
+    </div>
+    <div class="shop-tabs">
+      <div class="shop-tab active" id="tab-upgrades" onclick="setShopTab('upgrades')">Decor</div>
+      <div class="shop-tab" id="tab-flavors" onclick="setShopTab('flavors')">Flavors</div>
+      <div class="shop-tab" id="tab-paint" onclick="setShopTab('paint')">Paint</div>
+    </div>
+    <div class="shop-list" id="shop-list"></div>
+    <button class="btn btn-primary footer-btn" id="btn-next-day" onclick="startNextDay()">Open Day 2 ▶</button>
+  </div>
+
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+const KEY = 'sweetSliceDonutShopSave';
+
+const TUTORIAL_SLIDES = [
+  {emoji:'🍩', title:'Welcome to Sweet Slice!', text:"You just opened your very own donut shop! Customers will stop by with orders — help them out and keep the shop running."},
+  {emoji:'🧾', title:'Taking Orders', text:"Every order is a math problem about fractions or decimals, just like your Numbers Lab. Read it carefully, then pick the correct answer."},
+  {emoji:'🎨', title:'Making the Donut', text:"Get it right and watch a fresh donut appear, plus coins jingle into your till!"},
+  {emoji:'💰', title:'Growing Your Shop', text:"Spend the coins you earn to decorate your shop and unlock new donut flavors."},
+  {emoji:'📈', title:'Level Up Each Day', text:"Every new day brings a few more customers, and the math gets a little more challenging — just like moving through your lessons!"},
+  {emoji:'💾', title:"Don't Worry About Saving", text:"Your shop, coins, and upgrades are saved right on this computer. Close the tab any time — you'll pick up exactly where you left off!"},
+];
+
+const CUSTOMERS = [
+  {name:'Ravenna', animal:'Crow', img:'assets/customers/crow.png'},
+  {name:'Bruno', animal:'Bear', img:'assets/customers/bear.png'},
+  {name:'Roxy', animal:'Fox', img:'assets/customers/fox.png'},
+  {name:'Luna', animal:'Wolf', img:'assets/customers/wolf.png'},
+  {name:'Splash', animal:'Dolphin', img:'assets/customers/dolphin.png'},
+  {name:'Pip', animal:'Red Panda', img:'assets/customers/redpanda.png'},
+  {name:'Snowy', animal:'Snow Leopard', img:'assets/customers/snowleopard.png'},
+  {name:'Ollie', animal:'Otter', img:'assets/customers/otter.png'},
+];
+const GREETINGS = ["Hi there!","Good morning!","Excuse me,","Oh, perfect timing!","Hey!","Well hello!","Pardon me,","Hiya!","Oh good, you're open!","Morning!"];
+
+const FLAVOR_WORDS = ['Chocolate Glaze','Sprinkle Fun','Powdered Sugar','Strawberry Icing','Vanilla Frosting','Cinnamon Sugar','Maple Drizzle','Coconut Flakes','Lemon Glaze','Honey Glaze'];
+
+const FLAVOR_DEFS = [
+  ['choc_sprinkle','Chocolate Sprinkle'],
+  ['vanilla_sprinkle','Vanilla Sprinkle'],
+  ['marble_choc','Marble Chocolate'],
+  ['matcha_drizzle','Matcha Drizzle'],
+  ['key_lime_swirl','Key Lime Swirl'],
+  ['green_apple_sprinkle','Green Apple Sprinkle'],
+  ['cotton_candy_swirl','Cotton Candy Swirl'],
+  ['strawberries_cream','Strawberries & Cream'],
+  ['cream_drizzle','Cream Drizzle'],
+  ['butterscotch_drizzle','Butterscotch Drizzle'],
+  ['birthday_cake','Birthday Cake'],
+  ['neapolitan','Neapolitan'],
+  ['cherry_blossom','Cherry Blossom'],
+  ['orange_creamsicle','Orange Creamsicle'],
+  ['sweetheart','Sweetheart'],
+  ['lemon_pearl','Lemon Pearl'],
+  ['banana_cream_swirl','Banana Cream Swirl'],
+  ['confetti_lemon','Confetti Lemon'],
+  ['cotton_candy_sky','Cotton Candy Sky'],
+  ['tropical_teal','Tropical Teal'],
+  ['blue_raspberry_sprinkle','Blue Raspberry Sprinkle'],
+  ['blueberry_cream_swirl','Blueberry Cream Swirl'],
+  ['blue_chip','Blue Chip'],
+  ['lavender_chip','Lavender Chip'],
+  ['matcha_chip','Matcha Chip'],
+  ['mint_confetti_swirl','Mint Confetti Swirl'],
+  ['watercolor_swirl','Watercolor Swirl'],
+  ['grape_sprinkle','Grape Sprinkle'],
+  ['berry_ombre','Berry Ombre'],
+  ['blueberry_galaxy','Blueberry Galaxy'],
+];
+const STARTER_FLAVOR_IDS = ['choc_sprinkle','vanilla_sprinkle','strawberries_cream','lemon_pearl','key_lime_swirl'];
+let __nextFlavorCost = 15;
+const FLAVORS = FLAVOR_DEFS.map(([id,name])=>{
+  const isStarter = STARTER_FLAVOR_IDS.includes(id);
+  const cost = isStarter ? 0 : __nextFlavorCost;
+  if(!isStarter) __nextFlavorCost += 5;
+  return { id, name, img: `assets/donuts/${id}.png`, cost };
+});
+
+const SHOP_TIERS = [
+  {id:'lights', name:'String Lights', cost:20, img:'assets/shop/lights.png', slot:'backdrop-lights'},
+  {id:'hangingplants', name:'Hanging Plants', cost:40, img:'assets/shop/hangingplants.png', slot:'backdrop-plants'},
+  {id:'neonsign', name:'Neon Sign', cost:70, img:'assets/shop/neonsign.png', slot:'backdrop-sign'},
+  {id:'floorplants', name:'Plant Shelf', cost:110, img:'assets/shop/floorplants.png', slot:'backdrop-shelf'},
+  {id:'register', name:'Cash Register', cost:160, img:'assets/shop/register.png', slot:'backdrop-register'},
+  {id:'chair', name:'Cozy Chair', cost:90, img:'assets/shop/chair.png', slot:'backdrop-chair'},
+  {id:'window', name:'Cozy Window', cost:140, img:'assets/shop/window_day.png', nightImg:'assets/shop/window_night.png', slot:'backdrop-window'},
+];
+
+const PAINTS = [
+  {id:'cream', name:'Classic Cream', cost:0, bg:'linear-gradient(160deg,#FFD9E4 0%,#FFF1DE 55%,#FFE8C7 100%)'},
+  {id:'bubblegum', name:'Bubblegum Pink', cost:30, bg:'linear-gradient(160deg,#FFC2DD 0%,#FF8FC0 55%,#FFB6D9 100%)'},
+  {id:'mint', name:'Minty Fresh', cost:30, bg:'linear-gradient(160deg,#C8F2DE 0%,#8FE0B8 55%,#BFF0D6 100%)'},
+  {id:'lemon', name:'Sunny Lemon', cost:35, bg:'linear-gradient(160deg,#FFF3B0 0%,#FFDE59 55%,#FFF0A0 100%)'},
+  {id:'sky', name:'Blueberry Sky', cost:40, bg:'linear-gradient(160deg,#C6E0FF 0%,#8FB8F0 55%,#BFE0FF 100%)'},
+  {id:'lavender', name:'Lavender Dream', cost:40, bg:'linear-gradient(160deg,#E3D4FF 0%,#C09CFB 55%,#DCC8FF 100%)'},
+  {id:'donutpattern', name:'Donut Wallpaper', cost:65, bgImage:'assets/paint/donutpattern.png'},
+  {id:'night', name:'Night Bakery', cost:75, bg:'linear-gradient(160deg,#241B33 0%,#2E2347 55%,#3A2C58 100%)', isNight:true},
+];
+
+const EASY_FRACS = [[1,2],[1,3],[1,4],[1,5],[2,3],[3,4],[2,5],[3,5]];
+const HARD_FRACS = [[3,8],[4,9],[5,6],[5,8],[7,8],[5,9],[7,9],[2,7]];
+
+/* ===================== STATE ===================== */
+const DEFAULT_STATE = () => ({
+  screen: 'title',
+  mode: null,
+  day: 1,
+  coins: 0,
+  streak: 0,
+  stats: {correct:0, total:0},
+  unlockedFlavors: [...STARTER_FLAVOR_IDS],
+  unlockedPaints: ['cream'],
+  activePaint: 'cream',
+  unlockedDecor: [],
+  dayOrders: [],
+  dayIndex: 0,
+  dayCoinsEarned: 0,
+  dayCorrectCount: 0,
+  practiceDone: false,
+  tutorialSeen: false,
+  answeredCurrent: false,
+});
+
+let state = DEFAULT_STATE();
+let tutIdx = 0;
+let shopTab = 'upgrades';
+let tutorialContext = 'onboarding'; // 'onboarding' | 'from-title'
+
+function saveGame(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function loadGame(){ try{ const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } }
+
+/* ===================== MATH HELPERS ===================== */
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; }
+function simplifyFrac(n,d){ const g=gcd(n,d); return [n/g, d/g]; }
+function fracStr(n,d){ [n,d]=simplifyFrac(n,d); return d===1 ? `${n}` : `${n}/${d}`; }
+function fracKey(n,d){ const [sn,sd]=simplifyFrac(n,d); return `${sn}/${sd}`; }
+
+function decCount(s){ return s.includes('.') ? s.split('.')[1].length : 0; }
+function intVal(s){ return parseInt(s.replace('.',''),10); }
+function shiftDecimalWrong(aStr,bStr,shift){
+  let totalDec = decCount(aStr)+decCount(bStr)+shift;
+  if(totalDec<0) totalDec=0;
+  let product = intVal(aStr)*intVal(bStr);
+  let productStr = String(product);
+  while(productStr.length<=totalDec) productStr='0'+productStr;
+  if(totalDec===0) return productStr;
+  const cut = productStr.length-totalDec;
+  let result = productStr.slice(0,cut)+'.'+productStr.slice(cut);
+  result = result.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
+  if(result.startsWith('.')) result='0'+result;
+  return result;
+}
+function multiplyDecimalStrings(aStr,bStr){ return shiftDecimalWrong(aStr,bStr,0); }
+function trimNum(n){ let s=n.toFixed(3); s=s.replace(/0+$/,''); s=s.replace(/\.$/,''); return s; }
+
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function makeChoiceSet(correctVal, distractors){
+  const opts = [String(correctVal), ...distractors.map(String)];
+  const idxs = shuffle([0,1,2,3]);
+  const choices = idxs.map(i=>opts[i]);
+  const correctIndex = idxs.indexOf(0);
+  return {choices, correctIndex};
+}
+
+function pickBackupFrac(seen){
+  const backups=['1/6','2/9','3/10','5/12','1/8','7/10','5/16','3/16','1/9','2/11','1/12','7/12'];
+  for(const b of backups){ if(!seen.has(b)) return b; }
+  return '1/100';
+}
+function uniqueFracDistractors(correctStr, candidates){
+  const seen=new Set([correctStr]);
+  const out=[];
+  for(const c of candidates){
+    let val=c;
+    if(seen.has(val)) val = pickBackupFrac(seen);
+    seen.add(val); out.push(val);
+  }
+  return out;
+}
+function uniqueDecimalDistractors(correctStr, list){
+  const seen=new Set([correctStr]);
+  const out=[];
+  for(let i=0;i<list.length;i++){
+    let val=list[i]; let guard=0;
+    while(seen.has(val) && guard<10){
+      let n = parseFloat(val); if(isNaN(n)) n=parseFloat(correctStr);
+      n = n + 0.001*(guard+1)*(i+1);
+      val = trimNum(n);
+      guard++;
+    }
+    seen.add(val); out.push(val);
+  }
+  return out;
+}
+function uniqueNumDistractors(correct, candidates){
+  const seen=new Set([correct]);
+  const out=[];
+  for(const c of candidates){
+    let val=c, guard=0;
+    while((seen.has(val) || val<=0) && guard<15){ val = c + (guard+1)*((guard%2===0)?1:-1); guard++; }
+    if(val<=0) val = correct + out.length + 1;
+    seen.add(val); out.push(val);
+  }
+  return out;
+}
+
+/* ===================== ORDER GENERATORS ===================== */
+function ordersPerDay(day){ return Math.min(4 + Math.floor((day-1)/2), 8); }
+
+function getTypePool(day){
+  if(day===1) return ['fracRemaining'];
+  if(day===2) return ['fracRemaining','fracMultiply'];
+  if(day===3) return ['fracRemaining','fracMultiply','decimalMultiply'];
+  return ['fracRemaining','fracMultiply','decimalMultiply','measurement'];
+}
+
+const REMAINING_TEMPLATES = [
+  (T,f1,f2,fA,fB,fC)=>`I'd like ${T} donuts, please! Make ${f1} of them ${fA}, and of what's left, ${f2} should be ${fB}. The rest can be ${fC}!`,
+  (T,f1,f2,fA,fB,fC)=>`Could you box up ${T} donuts for my party? ${f1} need ${fA} icing, then ${f2} of whatever's left should be ${fB}, and the rest can be ${fC}.`,
+  (T,f1,f2,fA,fB,fC)=>`My order is ${T} donuts total. Start with ${f1} getting ${fA}. Of the ones still plain, ${f2} should become ${fB}. Everything else can be ${fC}.`,
+  (T,f1,f2,fA,fB,fC)=>`We're restocking the case with ${T} fresh donuts. ${f1} get ${fA} first. From what remains, ${f2} get ${fB}. The leftover donuts are all ${fC}.`,
+  (T,f1,f2,fA,fB,fC)=>`Can I get a batch of ${T}? Top ${f1} with ${fA}. Then take ${f2} of the rest and top those with ${fB}. Finish the remaining ones with ${fC}.`,
+  (T,f1,f2,fA,fB,fC)=>`${T} donuts for the school bake sale, please! ${f1} should be ${fA}. Of whatever's left after that, ${f2} should be ${fB}. Whatever's still left, make it ${fC}.`,
+];
+const REMAINING_QUESTIONS = [
+  (fC)=>`How many donuts get ${fC}?`,
+  (fC)=>`How many donuts end up ${fC}?`,
+  (fC)=>`How many of the donuts are ${fC}?`,
+];
+
+function genFracRemaining(day){
+  const totals = day<=2 ? [8,10,12,16,20] : [12,16,20,24,30,36,40,48,60];
+  const simpleFracs = EASY_FRACS;
+  let T,n1,d1,n2,d2,firstPart,remaining,secondPart,rest;
+  let tries=0, found=false;
+  while(tries<40 && !found){
+    tries++;
+    T = pick(totals);
+    const f1 = pick(simpleFracs);
+    n1=f1[0]; d1=f1[1];
+    if(T % d1 !== 0) continue;
+    firstPart = T*n1/d1;
+    remaining = T - firstPart;
+    if(remaining<=0) continue;
+    const f2cands = simpleFracs.filter(f=> remaining % f[1] === 0);
+    if(!f2cands.length) continue;
+    const f2 = pick(f2cands);
+    n2=f2[0]; d2=f2[1];
+    secondPart = remaining*n2/d2;
+    rest = remaining - secondPart;
+    if(rest<=0) continue;
+    const vals = [firstPart, secondPart, remaining, rest];
+    if(new Set(vals).size === 4){ found=true; }
+  }
+  if(!found){ T=12; n1=1;d1=2; firstPart=6; remaining=6; n2=1;d2=3; secondPart=2; rest=4; }
+
+  const [fA,fB,fC] = shuffle(FLAVOR_WORDS).slice(0,3);
+  const template = pick(REMAINING_TEMPLATES);
+  const requestLine = pick(GREETINGS) + ' ' + template(T, fracStr(n1,d1), fracStr(n2,d2), fA, fB, fC);
+  const questionText = pick(REMAINING_QUESTIONS)(fC);
+  const distractCandidates = uniqueNumDistractors(rest, [firstPart, secondPart, remaining]);
+  const {choices, correctIndex} = makeChoiceSet(rest, distractCandidates);
+  const explanation = `${T} donuts total. ${fracStr(n1,d1)} of ${T} = ${firstPart} get ${fA}, leaving ${remaining}. Then ${fracStr(n2,d2)} of ${remaining} = ${secondPart} get ${fB}. That leaves ${rest} for ${fC}.`;
+  return {requestLine, questionText, choices, correctIndex, explanation};
+}
+
+const MULTIPLY_CONTEXTS = [
+  {item:'cup of glaze', question:'How much glaze (as a fraction of a cup) do you need?'},
+  {item:'cup of sprinkle mix', question:'How many cups of sprinkle mix do you need?'},
+  {item:'bag of powdered sugar', question:'How much of the bag of powdered sugar do you need (as a fraction)?'},
+  {item:'bottle of food coloring', question:'How much of the bottle of food coloring do you need (as a fraction)?'},
+  {item:'block of chocolate', question:'How much of the block of chocolate do you need (as a fraction)?'},
+  {item:'batch of dough', question:'How much dough do you need (as a fraction of a full batch)?'},
+];
+const MULTIPLY_TEMPLATES = [
+  (f1,item,f2)=>`A recipe needs ${f1} ${item} for a full batch. Today I only want ${f2} of a batch made.`,
+  (f1,item,f2)=>`The recipe card calls for ${f1} ${item} per batch. We're only making ${f2} of the usual amount today.`,
+  (f1,item,f2)=>`For a whole tray you'd use ${f1} ${item}. I only need enough for ${f2} of a tray.`,
+  (f1,item,f2)=>`Normally a full batch takes ${f1} ${item}. Let's scale it down to just ${f2} of a batch for now.`,
+  (f1,item,f2)=>`One whole recipe uses ${f1} ${item}. We're short on time, so let's only make ${f2} of a recipe.`,
+];
+
+function genFracMultiply(day){
+  const pool = day<=2 ? EASY_FRACS : EASY_FRACS.concat(HARD_FRACS);
+  const f1 = pick(pool); const f2 = pick(pool);
+  const [n1,d1]=f1, [n2,d2]=f2;
+  const correctStr = fracStr(n1*n2, d1*d2);
+  const distA = fracStr(n1+n2, d1*d2);
+  const distB = fracStr(n1*n2, d1+d2);
+  const distC = fracStr(n2*d1, n1*d2);
+  const distractors = uniqueFracDistractors(correctStr, [distA, distB, distC]);
+  const {choices, correctIndex} = makeChoiceSet(correctStr, distractors);
+  const ctx = pick(MULTIPLY_CONTEXTS);
+  const template = pick(MULTIPLY_TEMPLATES);
+  const requestLine = pick(GREETINGS) + ' ' + template(fracStr(n1,d1), ctx.item, fracStr(n2,d2));
+  const questionText = ctx.question;
+  const explanation = `Multiply the numerators: ${n1}×${n2}=${n1*n2}. Multiply the denominators: ${d1}×${d2}=${d1*d2}. That's ${n1*n2}/${d1*d2}, which simplifies to ${correctStr}.`;
+  return {requestLine, questionText, choices, correctIndex, explanation};
+}
+
+const DECIMAL_UNDER_ONE_TEMPLATES = [
+  (a,b,noun)=>`We have a ${a} kg bag of ${noun} in the back. If you use ${b} of that bag for today's order, how many kg is that?`,
+  (a,b,noun)=>`There's ${a} kg of ${noun} left in the container. Today's order only needs ${b} of what's left. How many kg do you use?`,
+  (a,b,noun)=>`The ${noun} bin has ${a} kg in it. Scoop out ${b} of it for this order. How many kg is that?`,
+];
+const DECIMAL_SCALE_TEMPLATES = [
+  (a,b,noun)=>`Each donut uses ${a} kg of ${noun}, and today's tray needs ${b} times that amount. How much ${noun} (in kg) do you need in total?`,
+  (a,b,noun)=>`One donut takes ${a} kg of ${noun}. This order is ${b} times bigger than that. How many kg of ${noun} in total?`,
+  (a,b,noun)=>`A single mini donut needs ${a} kg of ${noun}. For a tray that's ${b} times as much, how many kg of ${noun} do you need?`,
+];
+const DECIMAL_NOUNS = ['powdered sugar','flour','glaze','chocolate chips','sprinkle mix','icing'];
+
+function genDecimalMultiply(day){
+  const tier1 = [['0.1','4'],['0.2','3'],['0.1','2'],['0.3','2'],['4','0.2'],['0.1','5']];
+  const tier2 = [['0.4','0.03'],['0.3','0.02'],['0.7','0.9'],['0.9','0.02'],['1.2','0.1'],['0.1','0.1'],['1.5','0.01'],['0.01','6']];
+  const tier3 = [['3.2','2.1'],['3.2','0.44'],['3.2','4.21'],['3.2','1.4'],['1.6','0.7']];
+  let tier = tier1;
+  if(day===3 || day===4) tier = tier1.concat(tier2);
+  if(day>=5) tier = tier1.concat(tier2).concat(tier3);
+  const [aStr,bStr] = pick(tier);
+  const correctStr = multiplyDecimalStrings(aStr,bStr);
+  const d1 = shiftDecimalWrong(aStr,bStr,-1);
+  const d2 = shiftDecimalWrong(aStr,bStr,1);
+  const d3 = trimNum(parseFloat(aStr)+parseFloat(bStr));
+  const distractors = uniqueDecimalDistractors(correctStr, [d1,d2,d3]);
+  const {choices, correctIndex} = makeChoiceSet(correctStr, distractors);
+  const bothUnderOne = parseFloat(aStr)<1 && parseFloat(bStr)<1;
+  const noun = pick(DECIMAL_NOUNS);
+  let requestLine;
+  if(bothUnderOne){
+    requestLine = pick(GREETINGS) + ' ' + pick(DECIMAL_UNDER_ONE_TEMPLATES)(aStr,bStr,noun);
+  } else {
+    requestLine = pick(GREETINGS) + ' ' + pick(DECIMAL_SCALE_TEMPLATES)(aStr,bStr,noun);
+  }
+  const questionText = bothUnderOne ? `How many kg of ${noun} do you use?` : `How many kg of ${noun} do you need in total?`;
+  const totalDecPlaces = decCount(aStr)+decCount(bStr);
+  const explanation = `Multiply ${aStr} × ${bStr} like whole numbers, then move the decimal point ${totalDecPlaces} place${totalDecPlaces===1?'':'s'} from the right: the answer is ${correctStr}.`;
+  return {requestLine, questionText, choices, correctIndex, explanation};
+}
+
+const MEASUREMENT_TEMPLATES = [
+  (X)=>`Every donut box gets a ribbon bow, and today's ribbon spool has ${X} inches left on it.`,
+  (X)=>`We're measuring string lights for the display case, and we've got ${X} inches of string left.`,
+  (X)=>`The bakery box liner comes in a roll, and there are ${X} inches of it remaining.`,
+  (X)=>`I need to cut a length of parchment paper that's ${X} inches long.`,
+];
+
+function genMeasurement(day){
+  const inchOptions = [6,9,15,18,20,21,30,33,42,45];
+  const X = pick(inchOptions);
+  const correctStr = fracStr(X,12);
+  const rawStr = `${X}/12`;
+  const floorVal = Math.floor(X/12);
+  const secondDistractor = floorVal>0 ? `${floorVal}` : fracStr(12,X);
+  const offByOne = fracStr(X+12,12);
+  const distractors = uniqueFracDistractors(correctStr, [rawStr, secondDistractor, offByOne]);
+  const {choices, correctIndex} = makeChoiceSet(correctStr, distractors);
+  const requestLine = pick(GREETINGS) + ' ' + pick(MEASUREMENT_TEMPLATES)(X) + ` Remember, there are 12 inches in 1 foot.`;
+  const questionText = `How many feet is that, written as a fraction?`;
+  const explanation = `${X} inches out of 12 inches per foot is ${X}/12 of a foot, which simplifies to ${correctStr}.`;
+  return {requestLine, questionText, choices, correctIndex, explanation};
+}
+
+function generateOrder(day){
+  const pool = getTypePool(day);
+  const type = pick(pool);
+  let data;
+  if(type==='fracRemaining') data = genFracRemaining(day);
+  else if(type==='fracMultiply') data = genFracMultiply(day);
+  else if(type==='measurement') data = genMeasurement(day);
+  else data = genDecimalMultiply(day);
+  const customer = pick(CUSTOMERS);
+  return Object.assign({customerName:customer.name, customerImg:customer.img, type, wasCorrect:null, chosenIndex:null, earned:0}, data);
+}
+
+function regenerateSameType(oldOrder, day){
+  let data;
+  if(oldOrder.type==='fracRemaining') data = genFracRemaining(day);
+  else if(oldOrder.type==='fracMultiply') data = genFracMultiply(day);
+  else if(oldOrder.type==='measurement') data = genMeasurement(day);
+  else data = genDecimalMultiply(day);
+  return Object.assign({customerName:oldOrder.customerName, customerImg:oldOrder.customerImg, type:oldOrder.type, wasCorrect:null, chosenIndex:null, earned:0}, data);
+}
+
+function generatePracticeOrder(){
+  const {choices, correctIndex} = makeChoiceSet(4, [2,8,6]);
+  return {
+    customerName:'Ravenna', customerImg:'assets/customers/crow.png', type:'practice',
+    requestLine:"Hi! Can I get 8 donuts, and half of them with Chocolate Glaze?",
+    questionText:"Half (1/2) of 8 donuts get Chocolate Glaze. How many donuts is that?",
+    choices, correctIndex,
+    explanation:"Half of 8 is 4 — you can also think of it as 8 ÷ 2 = 4.",
+    wasCorrect:null, chosenIndex:null, earned:0,
+  };
+}
+
+/* ===================== SCREEN NAVIGATION ===================== */
+function showScreenDom(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function domScreenFor(logical){
+  if(logical==='practice' || logical==='live') return 'screen-day';
+  return 'screen-' + logical;
+}
+function goToScreen(logical){
+  state.screen = logical;
+  saveGame();
+  showScreenDom(domScreenFor(logical));
+  if(logical==='title') renderTitleScreen();
+  else if(logical==='tutorial') renderTutorialSlide(tutIdx);
+  else if(logical==='practice' || logical==='live') renderOrderScreen();
+  else if(logical==='daysummary') renderDaySummary();
+  else if(logical==='shop') renderShop();
+}
+
+function renderBackdrop(){
+  const backdrop = document.getElementById('shop-backdrop');
+  backdrop.innerHTML = '';
+  const owned = SHOP_TIERS.filter(t => state.unlockedDecor.includes(t.id));
+  const activePaintObj = PAINTS.find(p=>p.id===state.activePaint);
+  const isNight = !!(activePaintObj && activePaintObj.isNight);
+  owned.forEach(tier=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'backdrop-item ' + tier.slot;
+    const img = document.createElement('img');
+    img.src = (isNight && tier.nightImg) ? tier.nightImg : tier.img;
+    img.alt = tier.name;
+    wrap.appendChild(img);
+    backdrop.appendChild(wrap);
+  });
+}
+
+/* ===================== TITLE ===================== */
+function renderTitleScreen(){
+  const saved = loadGame();
+  document.getElementById('btn-continue').style.display = saved ? 'block' : 'none';
+  document.getElementById('btn-reset').style.display = saved ? 'block' : 'none';
+}
+function startNewGame(){
+  state = DEFAULT_STATE();
+  tutIdx = 0;
+  tutorialContext = 'onboarding';
+  applyPaint();
+  goToScreen('tutorial');
+}
+function continueGame(){
+  const loaded = loadGame();
+  if(!loaded) return;
+  state = loaded;
+  if(!state.unlockedPaints) state.unlockedPaints = ['cream'];
+  if(!state.activePaint) state.activePaint = 'cream';
+  const validFlavorIds = new Set(FLAVORS.map(f=>f.id));
+  state.unlockedFlavors = (state.unlockedFlavors||[]).filter(id=>validFlavorIds.has(id));
+  if(state.unlockedFlavors.length===0) state.unlockedFlavors = [...STARTER_FLAVOR_IDS];
+  if(!state.unlockedDecor){
+    // migrate old sequential saves (state.shopTier was a count of tiers owned in order)
+    const oldCount = typeof state.shopTier === 'number' ? Math.max(0, Math.min(state.shopTier, SHOP_TIERS.length)) : 0;
+    state.unlockedDecor = SHOP_TIERS.slice(0, oldCount).map(t=>t.id);
+  }
+  const validDecorIds = new Set(SHOP_TIERS.map(t=>t.id));
+  state.unlockedDecor = state.unlockedDecor.filter(id=>validDecorIds.has(id));
+  applyPaint();
+  if(state.screen==='practice' && (!state.dayOrders || !state.dayOrders.length)){
+    state.mode='practice'; state.dayOrders=[generatePracticeOrder()]; state.dayIndex=0; state.answeredCurrent=false;
+  }
+  if(state.screen==='live' && (!state.dayOrders || state.dayIndex>=state.dayOrders.length)){
+    beginDay(state.day); return;
+  }
+  goToScreen(state.screen);
+}
+function openTutorialFromTitle(){
+  tutIdx = 0;
+  tutorialContext = 'from-title';
+  showScreenDom('screen-tutorial');
+  renderTutorialSlide(0);
+}
+function resetGame(){
+  if(confirm('This will erase all shop progress on this computer. Are you sure?')){
+    localStorage.removeItem(KEY);
+    state = DEFAULT_STATE();
+    applyPaint();
+    renderTitleScreen();
+  }
+}
+
+/* ===================== TUTORIAL ===================== */
+function renderTutorialSlide(idx){
+  const slide = TUTORIAL_SLIDES[idx];
+  document.getElementById('tutorial-slide').innerHTML = `
+    <div class="tut-emoji">${slide.emoji}</div>
+    <div class="tut-title">${slide.title}</div>
+    <div class="tut-text">${slide.text}</div>
+  `;
+  const dotsEl = document.getElementById('tutorial-dots');
+  dotsEl.innerHTML = TUTORIAL_SLIDES.map((_,i)=>`<div class="dot ${i===idx?'active':''}"></div>`).join('');
+  document.getElementById('tut-back').disabled = idx===0;
+  document.getElementById('tut-back').style.opacity = idx===0 ? 0.4 : 1;
+  document.getElementById('tut-next').textContent = idx===TUTORIAL_SLIDES.length-1 ? "Let's Go! ▶" : 'Next ▶';
+}
+function tutNav(dir){
+  tutIdx += dir;
+  if(tutIdx<0){ tutIdx=0; return; }
+  if(tutIdx>=TUTORIAL_SLIDES.length){ endTutorial(); return; }
+  renderTutorialSlide(tutIdx);
+}
+function endTutorial(){
+  if(tutorialContext==='from-title'){
+    showScreenDom('screen-title');
+    renderTitleScreen();
+    return;
+  }
+  state.tutorialSeen = true;
+  if(!state.practiceDone){ startPractice(); }
+  else { beginDay(state.day); }
+}
+
+/* ===================== PRACTICE / LIVE ORDER FLOW ===================== */
+function startPractice(){
+  state.mode = 'practice';
+  state.dayOrders = [generatePracticeOrder()];
+  state.dayIndex = 0;
+  state.answeredCurrent = false;
+  goToScreen('practice');
+}
+function skipPractice(){
+  state.practiceDone = true;
+  beginDay(state.day);
+}
+function beginDay(day){
+  state.mode = 'live';
+  state.day = day;
+  const n = ordersPerDay(day);
+  state.dayOrders = [];
+  for(let i=0;i<n;i++) state.dayOrders.push(generateOrder(day));
+  state.dayIndex = 0;
+  state.dayCoinsEarned = 0;
+  state.dayCorrectCount = 0;
+  state.answeredCurrent = false;
+  goToScreen('live');
+}
+function startNextDay(){ beginDay(state.day+1); }
+
+function randomUnlocked(idList, defs){
+  if(!idList.length) return defs[0];
+  const id = pick(idList);
+  return defs.find(d=>d.id===id) || defs[0];
+}
+
+function renderOrderScreen(){
+  const order = state.dayOrders[state.dayIndex];
+  const isPractice = state.mode==='practice';
+  document.getElementById('practice-banner').style.display = isPractice ? 'block' : 'none';
+  document.getElementById('day-header').style.display = isPractice ? 'none' : 'flex';
+  if(!isPractice){
+    document.getElementById('pill-day').textContent = `Day ${state.day}`;
+    document.getElementById('pill-order').textContent = `Order ${state.dayIndex+1}/${state.dayOrders.length}`;
+    document.getElementById('pill-coins').textContent = `🪙 ${state.coins}`;
+  }
+  const custImgEl = document.getElementById('cust-emoji');
+  const custFallbackEl = document.getElementById('cust-emoji-fallback');
+  custImgEl.style.display = '';
+  custFallbackEl.style.display = 'none';
+  custImgEl.src = order.customerImg;
+  custImgEl.alt = order.customerName;
+  document.getElementById('cust-name').textContent = order.customerName;
+  document.getElementById('cust-line').textContent = order.requestLine;
+  document.getElementById('question-text').textContent = order.questionText;
+
+  const donutEl = document.getElementById('donut-visual');
+  donutEl.innerHTML = '';
+  donutEl.classList.remove('pop', 'donut-wrong', 'donut-unanswered');
+  if(order.wasCorrect===true){
+    const flavor = order.resultFlavor || FLAVORS[0];
+    const flavorImg = document.createElement('img');
+    flavorImg.className = 'donut-layer donut-layer-flavor';
+    flavorImg.src = flavor.img;
+    flavorImg.alt = flavor.name;
+    donutEl.appendChild(flavorImg);
+  } else if(order.wasCorrect===false){
+    donutEl.classList.add('donut-wrong');
+  } else {
+    donutEl.classList.add('donut-unanswered');
+  }
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  order.choices.forEach((choiceText, idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choiceText;
+    if(state.answeredCurrent){
+      btn.disabled = true;
+      if(idx===order.correctIndex) btn.classList.add('correct');
+      else if(idx===order.chosenIndex) btn.classList.add('wrong');
+      else btn.classList.add('dimmed');
+    } else {
+      btn.onclick = ()=>selectAnswer(idx);
+    }
+    choicesEl.appendChild(btn);
+  });
+
+  const feedbackEl = document.getElementById('feedback');
+  if(state.answeredCurrent){
+    feedbackEl.style.display = 'block';
+    const titleEl = document.getElementById('feedback-title');
+    if(order.wasCorrect){
+      titleEl.textContent = '🎉 Sweet! That\'s correct!';
+      titleEl.className = 'feedback-title good';
+    } else {
+      titleEl.textContent = '💭 Not quite — here\'s how to solve it:';
+      titleEl.className = 'feedback-title bad';
+    }
+    document.getElementById('feedback-explain').textContent = order.explanation;
+    document.getElementById('feedback-coins').textContent = order.earned>0 ? `+${order.earned} coins earned!` : '';
+    const isLast = state.dayIndex >= state.dayOrders.length-1;
+    let nextBtnLabel;
+    if(isPractice) nextBtnLabel = "Continue to Day 1 ▶";
+    else if(!order.wasCorrect) nextBtnLabel = "Try Again ↻";
+    else nextBtnLabel = isLast ? 'Finish Day ▶' : 'Next Customer ▶';
+    document.getElementById('btn-next-order').textContent = nextBtnLabel;
+    (window.requestAnimationFrame || window.setTimeout)(()=>donutEl.classList.add('pop'));
+  } else {
+    feedbackEl.style.display = 'none';
+  }
+}
+
+function selectAnswer(choiceIdx){
+  if(state.answeredCurrent) return;
+  state.answeredCurrent = true;
+  const order = state.dayOrders[state.dayIndex];
+  const correct = choiceIdx === order.correctIndex;
+  order.chosenIndex = choiceIdx;
+  order.wasCorrect = correct;
+
+  if(state.mode==='live') state.stats.total++;
+  if(correct){
+    if(state.mode==='live') state.stats.correct++;
+    state.dayCorrectCount++;
+    state.streak++;
+    const bonus = Math.min(state.streak*2, 10);
+    const earned = state.mode==='practice' ? 0 : (10 + bonus);
+    order.earned = earned;
+    state.coins += earned;
+    state.dayCoinsEarned += earned;
+    order.resultFlavor = randomUnlocked(state.unlockedFlavors, FLAVORS);
+  } else {
+    state.streak = 0;
+    order.earned = 0;
+  }
+  saveGame();
+  renderOrderScreen();
+}
+
+function nextOrder(){
+  if(state.mode==='practice'){
+    state.practiceDone = true;
+    beginDay(state.day);
+    return;
+  }
+  const currentOrder = state.dayOrders[state.dayIndex];
+  if(currentOrder.wasCorrect === false){
+    // retry the same kind of problem with fresh numbers until they get it right
+    state.dayOrders[state.dayIndex] = regenerateSameType(currentOrder, state.day);
+    state.answeredCurrent = false;
+    saveGame();
+    renderOrderScreen();
+    return;
+  }
+  state.dayIndex++;
+  state.answeredCurrent = false;
+  if(state.dayIndex >= state.dayOrders.length){
+    goToScreen('daysummary');
+  } else {
+    saveGame();
+    renderOrderScreen();
+  }
+}
+
+/* ===================== DAY SUMMARY ===================== */
+function renderDaySummary(){
+  document.getElementById('summary-title').textContent = `Day ${state.day} Complete!`;
+  document.getElementById('sum-orders').textContent = state.dayOrders.length;
+  document.getElementById('sum-correct').textContent = `${state.dayCorrectCount}/${state.dayOrders.length}`;
+  document.getElementById('sum-coins').textContent = `🪙 ${state.dayCoinsEarned}`;
+  document.getElementById('sum-total-coins').textContent = `🪙 ${state.coins}`;
+}
+
+/* ===================== SHOP ===================== */
+function setShopTab(tab){
+  shopTab = tab;
+  renderShop();
+}
+function renderShop(){
+  document.getElementById('shop-coins').textContent = `🪙 ${state.coins}`;
+
+  document.getElementById('tab-upgrades').classList.toggle('active', shopTab==='upgrades');
+  document.getElementById('tab-flavors').classList.toggle('active', shopTab==='flavors');
+  document.getElementById('tab-paint').classList.toggle('active', shopTab==='paint');
+
+  const listEl = document.getElementById('shop-list');
+  listEl.innerHTML = '';
+
+  if(shopTab==='upgrades'){
+    SHOP_TIERS.forEach((tier)=>{
+      const owned = state.unlockedDecor.includes(tier.id);
+      const canBuy = !owned && state.coins >= tier.cost;
+      const row = document.createElement('div');
+      row.className = 'shop-item' + (owned ? ' owned' : '');
+      row.innerHTML = `
+        <img class="shop-item-icon" src="${tier.img}" style="width:32px;height:32px;object-fit:contain;border-radius:8px;" alt="${tier.name}">
+        <div class="shop-item-info">
+          <div class="shop-item-name">${tier.name}</div>
+          <div class="shop-item-status">${owned ? 'Installed' : `Costs 🪙${tier.cost}`}</div>
+        </div>
+        ${owned ? '<span style="font-size:20px;">✅</span>' : `<button class="shop-item-btn" ${canBuy?'':'disabled'} onclick="buyShopTier('${tier.id}')">Buy</button>`}
+      `;
+      listEl.appendChild(row);
+    });
+  } else if(shopTab==='flavors'){
+    FLAVORS.filter(f=>f.cost>0).forEach(f=>{
+      const owned = state.unlockedFlavors.includes(f.id);
+      const canBuy = !owned && state.coins >= f.cost;
+      const row = document.createElement('div');
+      row.className = 'shop-item' + (owned ? ' owned' : '');
+      row.innerHTML = `
+        <img class="shop-item-icon" src="${f.img}" style="width:32px;height:32px;object-fit:contain;border-radius:50%;" alt="${f.name}">
+        <div class="shop-item-info">
+          <div class="shop-item-name">${f.name}</div>
+          <div class="shop-item-status">${owned ? 'Unlocked' : `Costs 🪙${f.cost}`}</div>
+        </div>
+        ${owned ? '<span style="font-size:20px;">✅</span>' : `<button class="shop-item-btn" ${canBuy?'':'disabled'} onclick="buyFlavor('${f.id}')">Buy</button>`}
+      `;
+      listEl.appendChild(row);
+    });
+  } else if(shopTab==='paint'){
+    PAINTS.forEach(p=>{
+      const owned = state.unlockedPaints.includes(p.id);
+      const active = state.activePaint === p.id;
+      const row = document.createElement('div');
+      row.className = 'shop-item' + (active ? ' owned' : '');
+      const swatchStyle = p.bgImage
+        ? `background-image:url('${p.bgImage}');background-size:cover;background-position:center;`
+        : `background:${p.bg};`;
+      let btnHtml;
+      if(active) btnHtml = '<span style="font-size:20px;">✅</span>';
+      else if(owned) btnHtml = `<button class="shop-item-btn" onclick="equipPaint('${p.id}')">Equip</button>`;
+      else {
+        const canBuy = state.coins >= p.cost;
+        btnHtml = `<button class="shop-item-btn" ${canBuy?'':'disabled'} onclick="buyPaint('${p.id}')">Buy</button>`;
+      }
+      row.innerHTML = `
+        <div class="shop-item-icon" style="${swatchStyle}width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,0.15);"></div>
+        <div class="shop-item-info">
+          <div class="shop-item-name">${p.name}</div>
+          <div class="shop-item-status">${active ? 'Applied' : (owned ? 'Unlocked' : `Costs 🪙${p.cost}`)}</div>
+        </div>
+        ${btnHtml}
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  document.getElementById('btn-next-day').textContent = `Open Day ${state.day+1} ▶`;
+}
+function buyShopTier(id){
+  const tier = SHOP_TIERS.find(t=>t.id===id);
+  if(!tier || state.unlockedDecor.includes(id) || state.coins < tier.cost) return;
+  state.coins -= tier.cost;
+  state.unlockedDecor.push(id);
+  saveGame();
+  renderBackdrop();
+  renderShop();
+}
+function buyFlavor(id){
+  const f = FLAVORS.find(x=>x.id===id);
+  if(!f || state.unlockedFlavors.includes(id) || state.coins < f.cost) return;
+  state.coins -= f.cost;
+  state.unlockedFlavors.push(id);
+  saveGame();
+  renderShop();
+}
+function buyPaint(id){
+  const p = PAINTS.find(x=>x.id===id);
+  if(!p || state.unlockedPaints.includes(id) || state.coins < p.cost) return;
+  state.coins -= p.cost;
+  state.unlockedPaints.push(id);
+  state.activePaint = id;
+  saveGame();
+  applyPaint();
+  renderShop();
+}
+function equipPaint(id){
+  if(!state.unlockedPaints.includes(id)) return;
+  state.activePaint = id;
+  saveGame();
+  applyPaint();
+  renderShop();
+}
+function applyPaint(){
+  const p = PAINTS.find(x=>x.id===state.activePaint) || PAINTS[0];
+  const appEl = document.querySelector('.app');
+  document.body.classList.toggle('theme-night', !!p.isNight);
+  if(!appEl) return;
+  if(p.bgImage){
+    appEl.style.background = '';
+    appEl.style.backgroundImage = `url('${p.bgImage}')`;
+    appEl.style.backgroundSize = 'cover';
+    appEl.style.backgroundPosition = 'center';
+  } else {
+    appEl.style.backgroundImage = 'none';
+    appEl.style.background = p.bg;
+  }
+  renderBackdrop();
+}
+
+/* ===================== INIT ===================== */
+applyPaint();
+renderTitleScreen();
+</script>
+</body>
+</html>
