@@ -51,16 +51,22 @@
   .screen{
     display:none;flex-direction:column;
     position:relative;z-index:2;
-    height:calc(100% - 23vh);
+    height:calc(100% - 18vh);
     overflow-y:auto;
     width:min(560px, 90%);
-    margin:12vh auto 11vh auto;
+    margin:9vh auto 9vh auto;
     padding:20px;
     background:rgba(255,255,255,0.96);
     border-radius:26px;
     box-shadow:0 14px 34px rgba(0,0,0,0.18);
   }
   .screen.active{display:flex;}
+  @media (max-height: 720px){
+    .screen{
+      height:calc(100% - 7vh);
+      margin:3.5vh auto 3.5vh auto;
+    }
+  }
   body.theme-night .screen{background:rgba(30,22,48,0.94);box-shadow:0 10px 26px rgba(0,0,0,0.5);}
 
   /* ---------- SHOP BACKDROP (persistent full-screen decor, uses real art once purchased) ---------- */
@@ -74,18 +80,18 @@
   .backdrop-item{position:absolute;pointer-events:none;}
   .backdrop-item img{display:block;width:100%;height:auto;}
   .backdrop-lights{top:0;left:0;width:100%;z-index:1;}
-  .backdrop-window{top:8%;left:1%;width:26%;z-index:2;}
+  .backdrop-window{top:8%;left:1%;width:26%;max-width:140px;z-index:2;}
   @media (min-width: 950px){
     .backdrop-window{top:40%;left:1%;width:24%;}
   }
-  .backdrop-plants{top:4px;left:2px;width:30%;z-index:3;}
-  .backdrop-sign{top:6px;right:2px;width:25%;z-index:2;}
+  .backdrop-plants{top:4px;left:2px;width:30%;max-width:75px;z-index:3;}
+  .backdrop-sign{top:6px;right:2px;width:25%;max-width:75px;z-index:2;}
   @media (min-width: 950px){
     .backdrop-sign{top:30%;right:1%;width:22%;}
   }
-  .backdrop-shelf{bottom:6px;left:4px;width:34%;z-index:2;}
-  .backdrop-register{bottom:6px;right:4px;width:30%;z-index:2;}
-  .backdrop-chair{bottom:2px;left:9%;width:25%;z-index:3;}
+  .backdrop-shelf{bottom:6px;left:4px;width:34%;max-width:140px;z-index:2;}
+  .backdrop-register{bottom:6px;right:4px;width:30%;max-width:125px;z-index:2;}
+  .backdrop-chair{bottom:2px;left:9%;width:25%;max-width:80px;z-index:3;}
 
   h1,h2,h3{margin:0 0 6px;}
   p{margin:0 0 10px;line-height:1.4;}
@@ -133,17 +139,17 @@
 
   /* ---------- DAY / ORDER SCREEN ---------- */
   .practice-banner{background:var(--mint);color:var(--white);text-align:center;padding:8px;border-radius:14px;margin-bottom:12px;font-weight:bold;font-size:13px;}
-  .day-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .day-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
   .day-header .pill{background:var(--white);border-radius:22px;padding:8px 16px;font-size:16px;font-weight:bold;box-shadow:0 2px 4px rgba(0,0,0,0.08);}
-  .customer-card{background:var(--white);border-radius:18px;padding:10px;display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
-  .customer-emoji{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--cream);box-shadow:0 2px 4px rgba(0,0,0,0.12);}
+  .customer-card{background:var(--white);border-radius:14px;padding:7px;display:flex;gap:5px;align-items:flex-start;margin-bottom:4px;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
+  .customer-emoji{width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--cream);box-shadow:0 2px 4px rgba(0,0,0,0.12);}
   .customer-emoji-fallback{width:52px;height:52px;border-radius:50%;background:#F1E4D2;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
   .customer-name{font-weight:bold;color:var(--pink-dark);font-size:16px;margin-bottom:4px;}
-  .customer-line{font-size:clamp(17px, 3.6vw, 27px);color:var(--brown);line-height:1.3;}
+  .customer-line{font-size:clamp(16px, min(3.6vw, 2.6vh), 26px);color:var(--brown);line-height:1.22;}
 
-  .donut-stage{display:flex;justify-content:center;margin:2px 0 6px;}
+  .donut-stage{display:flex;justify-content:center;margin:0 0 4px;}
   .donut{
-    width:clamp(85px, 11vh, 165px);height:clamp(85px, 11vh, 165px);border-radius:50%;
+    width:clamp(70px, 8.5vh, 150px);height:clamp(70px, 8.5vh, 150px);border-radius:50%;
     position:relative;
     background:#F1E4D2;
     box-shadow:inset 0 -8px 14px rgba(0,0,0,0.12), inset 0 6px 10px rgba(255,255,255,0.35);
@@ -154,7 +160,7 @@
   .donut.donut-unanswered{background:#F1E4D2;}
   .donut::after{
     content:'';
-    width:clamp(30px, 4.2vh, 52px);height:clamp(30px, 4.2vh, 52px);border-radius:50%;
+    width:clamp(26px, 3.4vh, 48px);height:clamp(26px, 3.4vh, 48px);border-radius:50%;
     background:var(--cream);
     box-shadow:inset 0 4px 8px rgba(0,0,0,0.1);
   }
@@ -163,13 +169,13 @@
   .donut-layer{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;pointer-events:none;}
   .donut-layer-flavor{z-index:1;}
 
-  .question-box{background:var(--white);border-radius:16px;padding:12px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
-  .question-text{font-size:clamp(17px, 3.6vw, 27px);font-weight:bold;color:var(--brown);line-height:1.3;}
+  .question-box{background:var(--white);border-radius:14px;padding:10px;margin-bottom:6px;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
+  .question-text{font-size:clamp(16px, min(3.6vw, 2.6vh), 26px);font-weight:bold;color:var(--brown);line-height:1.3;}
 
-  .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:5px;}
   .choice-btn{
     background:var(--white);border:2px solid #EFDFC9;border-radius:14px;
-    padding:13px 8px;font-size:clamp(16px, 3.1vw, 22px);font-weight:bold;color:var(--brown);
+    padding:13px 8px;font-size:clamp(15px, min(3.1vw, 2.3vh), 22px);font-weight:bold;color:var(--brown);
     cursor:pointer;font-family:inherit;text-align:center;
   }
   .choice-btn:active{transform:scale(0.97);}
@@ -178,11 +184,11 @@
   .choice-btn.dimmed{opacity:0.55;}
   .choice-btn[disabled]{cursor:default;}
 
-  .feedback{background:var(--white);border-radius:16px;padding:14px;margin-top:auto;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
-  .feedback-title{font-weight:bold;font-size:17px;margin-bottom:4px;}
+  .feedback{background:var(--white);border-radius:14px;padding:8px;margin-top:auto;box-shadow:0 2px 6px rgba(0,0,0,0.06);}
+  .feedback-title{font-weight:bold;font-size:16px;margin-bottom:3px;}
   .feedback-title.good{color:#2C6B48;}
   .feedback-title.bad{color:#a83a35;}
-  .feedback-explain{font-size:15px;color:var(--brown-light);margin-bottom:8px;line-height:1.4;}
+  .feedback-explain{font-size:14px;color:var(--brown-light);margin-bottom:5px;line-height:1.28;}
   .coin-earn{font-size:15px;color:var(--yellow);font-weight:bold;}
 
   /* ---------- DAY SUMMARY ---------- */
@@ -226,6 +232,101 @@
   body.theme-night .donut{background:#3A2C58;}
   body.theme-night .donut.donut-wrong{background:#4A3B70;}
   body.theme-night .donut.donut-unanswered{background:#3A2C58;}
+
+  /* ---------- HELPER TOOLS: annotate + tape/area/reference ---------- */
+  .day-header-left{display:flex;align-items:center;gap:6px;}
+  .header-icon-btn{
+    width:32px;height:32px;border-radius:50%;flex-shrink:0;
+    background:var(--white); border:2px solid var(--pink-dark);
+    font-size:15px; cursor:pointer;
+    box-shadow:0 2px 5px rgba(0,0,0,0.15);
+    display:flex; align-items:center; justify-content:center;
+    padding:0;
+  }
+  .header-icon-btn:active{transform:scale(0.92);}
+  body.theme-night .header-icon-btn{background:#3A2C58;}
+
+  .annotate-overlay{
+    display:none;
+    position:absolute; inset:0; z-index:30;
+  }
+  .annotate-overlay.active{display:block;}
+  #annotate-canvas{
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    touch-action:none; cursor:crosshair;
+  }
+  .annotate-toolbar{
+    position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+    display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,0.96); border-radius:20px; padding:8px 12px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.25);
+  }
+  .annotate-color{
+    width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;
+  }
+  .annotate-color.active{border-color:var(--brown);}
+  .annotate-btn{
+    background:#EFE0CC;border:none;border-radius:12px;padding:8px 12px;
+    font-family:inherit;font-weight:bold;font-size:13px;cursor:pointer;color:var(--brown);
+  }
+  .annotate-btn.annotate-close{background:var(--pink-dark);color:#fff;}
+
+  .reference-overlay{
+    display:none;
+    position:absolute; inset:0; z-index:30;
+    pointer-events:none;
+  }
+  .reference-overlay.active{display:block;}
+  .reference-card{
+    position:absolute; top:6%; left:6%;
+    pointer-events:auto;
+    background:var(--white); border-radius:20px; padding:16px;
+    max-width:380px; width:88%; max-height:70vh; overflow-y:auto;
+    box-shadow:0 10px 30px rgba(0,0,0,0.35);
+  }
+  .reference-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;cursor:move;touch-action:none;user-select:none;}
+  .reference-header h3{margin:0;color:var(--pink-dark);font-size:15px;display:flex;align-items:center;gap:6px;}
+  .drag-hint{font-size:10px;font-weight:normal;color:var(--brown-light);background:#F5EDE0;padding:2px 6px;border-radius:8px;}
+  .reference-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--brown);}
+  .reference-section{margin-top:12px;}
+  .reference-title{font-weight:bold;color:var(--pink-dark);font-size:14px;margin-bottom:4px;}
+  .reference-row{display:flex;justify-content:space-between;font-size:15px;padding:3px 0;color:var(--brown);}
+  .reference-row span:nth-child(2){color:var(--brown-light);}
+  .reference-note{font-size:13px;color:var(--brown-light);line-height:1.4;}
+
+  .tools-card{max-width:340px;}
+  .tools-tabs{display:flex;gap:6px;margin:10px 0 14px;}
+  .tools-tab{flex:1;text-align:center;padding:7px 4px;border-radius:10px;background:#EFE0CC;font-weight:bold;font-size:12px;cursor:pointer;color:var(--brown);}
+  .tools-tab.active{background:var(--pink-dark);color:#fff;}
+  .tool-hint{font-size:12px;color:var(--brown-light);margin:0 0 10px;line-height:1.4;}
+  .stepper-group{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:bold;color:var(--brown);margin-bottom:10px;}
+  .stepper-btn{
+    width:28px;height:28px;border-radius:50%;border:none;background:#EFE0CC;
+    font-size:16px;font-weight:bold;cursor:pointer;color:var(--brown);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .area-controls-row{display:flex;gap:18px;flex-wrap:wrap;}
+  .tape-block{margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed #EEE0CC;}
+  .tape-block:last-of-type{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+  .tape-block-label{font-size:13px;font-weight:bold;color:var(--pink-dark);margin-bottom:6px;}
+  .tape-bar{display:flex;width:100%;height:56px;border-radius:10px;overflow:hidden;border:2px solid var(--brown-light);margin-bottom:8px;}
+  .tape-segment{flex:1;border-right:2px solid var(--brown-light);cursor:pointer;background:var(--cream);}
+  .tape-segment:last-child{border-right:none;}
+  .tape-segment.shaded{background:var(--pink-dark);}
+  .area-grid{
+    display:grid; width:100%; aspect-ratio:1/1; border:2px solid var(--brown-light);
+    border-radius:8px; overflow:hidden; margin-bottom:8px;
+  }
+  .area-cell{border:1px solid #EFDFC9; background:var(--cream);}
+  .area-cell.row-shaded{background:#BFE0FF;}
+  .area-cell.col-shaded{background:#FFC9DD;}
+  .area-cell.both-shaded{background:var(--pink-dark);}
+  .tool-readout{font-size:14px;font-weight:bold;color:var(--brown);margin-bottom:10px;text-align:center;}
+  body.theme-night .tools-tab{background:#3A2C58;}
+  body.theme-night .tape-segment{background:#3A2C58;}
+  body.theme-night .area-cell{background:#3A2C58;border-color:#4A3B70;}
+  body.theme-night .stepper-btn{background:#3A2C58;color:var(--brown);}
+  #feedback .btn{padding:11px 18px;margin-bottom:0;}
 </style>
 </head>
 <body>
@@ -265,7 +366,11 @@
       <div><button class="tut-skip" style="color:#fff;margin-top:4px;" onclick="skipPractice()">Skip Practice ▶</button></div>
     </div>
     <div class="day-header" id="day-header">
-      <div class="pill" id="pill-day">Day 1</div>
+      <div class="day-header-left">
+        <div class="pill" id="pill-day">Day 1</div>
+        <button class="header-icon-btn" onclick="toggleAnnotate()" title="Draw / show your work">✏️</button>
+        <button class="header-icon-btn" onclick="toggleTools()" title="Helper tools">🧰</button>
+      </div>
       <div class="pill" id="pill-order">Order 1/4</div>
       <div class="pill" id="pill-coins">🪙 0</div>
     </div>
@@ -319,6 +424,84 @@
     <button class="btn btn-primary footer-btn" id="btn-next-day" onclick="startNextDay()">Open Day 2 ▶</button>
   </div>
 
+  <div class="annotate-overlay" id="annotate-overlay">
+    <canvas id="annotate-canvas"></canvas>
+    <div class="annotate-toolbar">
+      <button class="annotate-color active" data-color="#5C3A21" style="background:#5C3A21;" onclick="setAnnotateColor(this,'#5C3A21')"></button>
+      <button class="annotate-color" data-color="#E8598B" style="background:#E8598B;" onclick="setAnnotateColor(this,'#E8598B')"></button>
+      <button class="annotate-color" data-color="#2F6DF6" style="background:#2F6DF6;" onclick="setAnnotateColor(this,'#2F6DF6')"></button>
+      <button class="annotate-color" data-color="#12A56A" style="background:#12A56A;" onclick="setAnnotateColor(this,'#12A56A')"></button>
+      <button class="annotate-btn" onclick="clearAnnotate()">Clear</button>
+      <button class="annotate-btn annotate-close" onclick="toggleAnnotate()">Done ✓</button>
+    </div>
+  </div>
+
+  <div class="reference-overlay" id="tools-overlay">
+    <div class="reference-card tools-card" id="tools-card">
+      <div class="reference-header" id="tools-drag-handle">
+        <h3>🧰 Helper Tools <span class="drag-hint">✥ drag to move</span></h3>
+        <button class="reference-close" onclick="toggleTools()">✕</button>
+      </div>
+
+      <div class="tools-tabs">
+        <div class="tools-tab active" id="tools-tab-tape" onclick="setToolsTab('tape')">Tape Diagram</div>
+        <div class="tools-tab" id="tools-tab-area" onclick="setToolsTab('area')">Area Model</div>
+        <div class="tools-tab" id="tools-tab-reference" onclick="setToolsTab('reference')">Reference</div>
+      </div>
+
+      <div class="tools-panel" id="tools-panel-tape">
+        <p class="tool-hint" id="tape-hint">We've split the bar to match this order. Tap parts to shade them.</p>
+        <div id="tape-diagrams-container"></div>
+        <button class="annotate-btn" onclick="resetAllTapeDiagrams()">Reset</button>
+      </div>
+
+      <div class="tools-panel" id="tools-panel-area" style="display:none;">
+        <p class="tool-hint">Rows &amp; columns are set to match this order. Shade rows for one number and columns for the other — where they overlap is your answer.</p>
+        <div class="area-controls-row">
+          <div class="stepper-group"><span>Rows</span><button class="stepper-btn" onclick="adjustAreaRows(-1)">−</button><span id="area-rows-label">4</span><button class="stepper-btn" onclick="adjustAreaRows(1)">+</button></div>
+          <div class="stepper-group"><span>Cols</span><button class="stepper-btn" onclick="adjustAreaCols(-1)">−</button><span id="area-cols-label">4</span><button class="stepper-btn" onclick="adjustAreaCols(1)">+</button></div>
+        </div>
+        <div class="area-grid" id="area-grid"></div>
+        <div class="area-controls-row">
+          <div class="stepper-group"><span>Shade rows</span><button class="stepper-btn" onclick="adjustAreaShadedRows(-1)">−</button><span id="area-shaded-rows-label">0</span><button class="stepper-btn" onclick="adjustAreaShadedRows(1)">+</button></div>
+          <div class="stepper-group"><span>Shade cols</span><button class="stepper-btn" onclick="adjustAreaShadedCols(-1)">−</button><span id="area-shaded-cols-label">0</span><button class="stepper-btn" onclick="adjustAreaShadedCols(1)">+</button></div>
+        </div>
+        <div class="tool-readout" id="area-readout">0/16 cells double-shaded</div>
+        <button class="annotate-btn" onclick="resetAreaModel()">Reset</button>
+      </div>
+
+      <div class="tools-panel" id="tools-panel-reference" style="display:none;">
+        <div class="reference-section">
+          <div class="reference-title">Length</div>
+          <div class="reference-row"><span>12 inches</span><span>=</span><span>1 foot</span></div>
+          <div class="reference-row"><span>3 feet</span><span>=</span><span>1 yard</span></div>
+        </div>
+        <div class="reference-section">
+          <div class="reference-title">Weight</div>
+          <div class="reference-row"><span>16 ounces</span><span>=</span><span>1 pound</span></div>
+        </div>
+        <div class="reference-section">
+          <div class="reference-title">Liquid Volume</div>
+          <div class="reference-row"><span>2 cups</span><span>=</span><span>1 pint</span></div>
+          <div class="reference-row"><span>2 pints</span><span>=</span><span>1 quart</span></div>
+          <div class="reference-row"><span>4 quarts</span><span>=</span><span>1 gallon</span></div>
+        </div>
+        <div class="reference-section">
+          <div class="reference-title">Time</div>
+          <div class="reference-row"><span>60 minutes</span><span>=</span><span>1 hour</span></div>
+        </div>
+        <div class="reference-section">
+          <div class="reference-title">Multiplying fractions</div>
+          <div class="reference-note">Multiply the numerators, multiply the denominators, then simplify.</div>
+        </div>
+        <div class="reference-section">
+          <div class="reference-title">Multiplying decimals</div>
+          <div class="reference-note">Multiply like whole numbers, then count the decimal places in both numbers to place the decimal point.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -328,6 +511,7 @@ const KEY = 'sweetSliceDonutShopSave';
 const TUTORIAL_SLIDES = [
   {emoji:'🍩', title:'Welcome to Sweet Slice!', text:"You just opened your very own donut shop! Customers will stop by with orders — help them out and keep the shop running."},
   {emoji:'🧾', title:'Taking Orders', text:"Every order is a math problem about fractions or decimals, just like your Numbers Lab. Read it carefully, then pick the correct answer."},
+  {emoji:'🧰', title:'Need a Hand?', text:"Look next to \"Day 1\" at the top of the screen — the ✏️ pencil lets you draw and show your work right on the page, and the 🧰 toolbox gives you a tape diagram, area model, or reference sheet to help solve the problem."},
   {emoji:'🎨', title:'Making the Donut', text:"Get it right and watch a fresh donut appear, plus coins jingle into your till!"},
   {emoji:'💰', title:'Growing Your Shop', text:"Spend the coins you earn to decorate your shop and unlock new donut flavors."},
   {emoji:'📈', title:'Level Up Each Day', text:"Every new day brings a few more customers, and the math gets a little more challenging — just like moving through your lessons!"},
@@ -576,7 +760,14 @@ function genFracRemaining(day){
   const distractCandidates = uniqueNumDistractors(rest, [firstPart, secondPart, remaining]);
   const {choices, correctIndex} = makeChoiceSet(rest, distractCandidates);
   const explanation = `${T} donuts total. ${fracStr(n1,d1)} of ${T} = ${firstPart} get ${fA}, leaving ${remaining}. Then ${fracStr(n2,d2)} of ${remaining} = ${secondPart} get ${fB}. That leaves ${rest} for ${fC}.`;
-  return {requestLine, questionText, choices, correctIndex, explanation};
+  const toolConfig = {
+    tape: [
+      { parts:d1, label:`Step 1 — split the ${T} total into ${d1} equal parts` },
+      { parts:d2, label:`Step 2 — split what's left (${remaining}) into ${d2} equal parts` },
+    ],
+    area: null,
+  };
+  return {requestLine, questionText, choices, correctIndex, explanation, toolConfig};
 }
 
 const MULTIPLY_CONTEXTS = [
@@ -610,7 +801,8 @@ function genFracMultiply(day){
   const requestLine = pick(GREETINGS) + ' ' + template(fracStr(n1,d1), ctx.item, fracStr(n2,d2));
   const questionText = ctx.question;
   const explanation = `Multiply the numerators: ${n1}×${n2}=${n1*n2}. Multiply the denominators: ${d1}×${d2}=${d1*d2}. That's ${n1*n2}/${d1*d2}, which simplifies to ${correctStr}.`;
-  return {requestLine, questionText, choices, correctIndex, explanation};
+  const toolConfig = { tape:null, area:{rows:d1, cols:d2} };
+  return {requestLine, questionText, choices, correctIndex, explanation, toolConfig};
 }
 
 const DECIMAL_UNDER_ONE_TEMPLATES = [
@@ -650,30 +842,64 @@ function genDecimalMultiply(day){
   const questionText = bothUnderOne ? `How many kg of ${noun} do you use?` : `How many kg of ${noun} do you need in total?`;
   const totalDecPlaces = decCount(aStr)+decCount(bStr);
   const explanation = `Multiply ${aStr} × ${bStr} like whole numbers, then move the decimal point ${totalDecPlaces} place${totalDecPlaces===1?'':'s'} from the right: the answer is ${correctStr}.`;
-  return {requestLine, questionText, choices, correctIndex, explanation};
+  const toolConfig = { tape:null, area:{rows:10, cols:10} };
+  return {requestLine, questionText, choices, correctIndex, explanation, toolConfig};
 }
 
-const MEASUREMENT_TEMPLATES = [
-  (X)=>`Every donut box gets a ribbon bow, and today's ribbon spool has ${X} inches left on it.`,
-  (X)=>`We're measuring string lights for the display case, and we've got ${X} inches of string left.`,
-  (X)=>`The bakery box liner comes in a roll, and there are ${X} inches of it remaining.`,
-  (X)=>`I need to cut a length of parchment paper that's ${X} inches long.`,
+const CONVERSION_FAMILIES = [
+  {
+    small:'inches', large:'foot', largePlural:'feet', factor:12,
+    values:[6,9,15,18,20,21,30,33,42,45],
+    items:['ribbon for donut boxes','string lights for the display case','the bakery box liner roll','parchment paper'],
+  },
+  {
+    small:'feet', large:'yard', largePlural:'yards', factor:3,
+    values:[1,2,4,5,7,8],
+    items:['fabric for a new apron','ribbon for a table runner','trim for the counter edge'],
+  },
+  {
+    small:'ounces', large:'pound', largePlural:'pounds', factor:16,
+    values:[4,8,12,20,24,28,36,40],
+    items:['powdered sugar','chocolate chips','rainbow sprinkles'],
+  },
+  {
+    small:'cups', large:'pint', largePlural:'pints', factor:2,
+    values:[1,3,5],
+    items:['milk for the glaze','heavy cream'],
+  },
+  {
+    small:'pints', large:'quart', largePlural:'quarts', factor:2,
+    values:[1,3,5],
+    items:['donut batter','icing'],
+  },
+  {
+    small:'quarts', large:'gallon', largePlural:'gallons', factor:4,
+    values:[1,2,3,5,6,7,9],
+    items:['lemonade for the counter','milk for the morning rush'],
+  },
+  {
+    small:'minutes', large:'hour', largePlural:'hours', factor:60,
+    values:[5,10,12,15,20,24,30,36,40,45,50,75,90],
+    items:['baking time','the fryer timer'],
+  },
 ];
 
 function genMeasurement(day){
-  const inchOptions = [6,9,15,18,20,21,30,33,42,45];
-  const X = pick(inchOptions);
-  const correctStr = fracStr(X,12);
-  const rawStr = `${X}/12`;
-  const floorVal = Math.floor(X/12);
-  const secondDistractor = floorVal>0 ? `${floorVal}` : fracStr(12,X);
-  const offByOne = fracStr(X+12,12);
+  const fam = pick(CONVERSION_FAMILIES);
+  const X = pick(fam.values);
+  const item = pick(fam.items);
+  const correctStr = fracStr(X, fam.factor);
+  const rawStr = `${X}/${fam.factor}`;
+  const floorVal = Math.floor(X/fam.factor);
+  const secondDistractor = floorVal>0 ? `${floorVal}` : fracStr(fam.factor, X);
+  const offByOne = fracStr(X+fam.factor, fam.factor);
   const distractors = uniqueFracDistractors(correctStr, [rawStr, secondDistractor, offByOne]);
   const {choices, correctIndex} = makeChoiceSet(correctStr, distractors);
-  const requestLine = pick(GREETINGS) + ' ' + pick(MEASUREMENT_TEMPLATES)(X) + ` Remember, there are 12 inches in 1 foot.`;
-  const questionText = `How many feet is that, written as a fraction?`;
-  const explanation = `${X} inches out of 12 inches per foot is ${X}/12 of a foot, which simplifies to ${correctStr}.`;
-  return {requestLine, questionText, choices, correctIndex, explanation};
+  const requestLine = `${pick(GREETINGS)} We need to measure out ${X} ${fam.small} of ${item}. Remember, there are ${fam.factor} ${fam.small} in 1 ${fam.large}.`;
+  const questionText = `How many ${fam.largePlural} is that, written as a fraction?`;
+  const explanation = `${X} ${fam.small} out of ${fam.factor} ${fam.small} per ${fam.large} is ${X}/${fam.factor} of a ${fam.large}, which simplifies to ${correctStr}.`;
+  const toolConfig = { tape: (fam.factor<=12 ? [{parts:fam.factor, label:null}] : []), area:null };
+  return {requestLine, questionText, choices, correctIndex, explanation, toolConfig};
 }
 
 function generateOrder(day){
@@ -706,6 +932,7 @@ function generatePracticeOrder(){
     choices, correctIndex,
     explanation:"Half of 8 is 4 — you can also think of it as 8 ÷ 2 = 4.",
     wasCorrect:null, chosenIndex:null, earned:0,
+    toolConfig: { tape:[{parts:2, label:null}], area:null },
   };
 }
 
@@ -722,6 +949,8 @@ function goToScreen(logical){
   state.screen = logical;
   saveGame();
   showScreenDom(domScreenFor(logical));
+  document.getElementById('annotate-overlay').classList.remove('active');
+  document.getElementById('tools-overlay').classList.remove('active');
   if(logical==='title') renderTitleScreen();
   else if(logical==='tutorial') renderTutorialSlide(tutIdx);
   else if(logical==='practice' || logical==='live') renderOrderScreen();
@@ -782,6 +1011,9 @@ function continueGame(){
   if(state.screen==='live' && (!state.dayOrders || state.dayIndex>=state.dayOrders.length)){
     beginDay(state.day); return;
   }
+  if((state.screen==='practice' || state.screen==='live') && state.dayOrders && state.dayOrders[state.dayIndex]){
+    resetHelperTools(state.dayOrders[state.dayIndex]);
+  }
   goToScreen(state.screen);
 }
 function openTutorialFromTitle(){
@@ -836,6 +1068,7 @@ function startPractice(){
   state.dayOrders = [generatePracticeOrder()];
   state.dayIndex = 0;
   state.answeredCurrent = false;
+  resetHelperTools(state.dayOrders[0]);
   goToScreen('practice');
 }
 function skipPractice(){
@@ -852,6 +1085,7 @@ function beginDay(day){
   state.dayCoinsEarned = 0;
   state.dayCorrectCount = 0;
   state.answeredCurrent = false;
+  resetHelperTools(state.dayOrders[0]);
   goToScreen('live');
 }
 function startNextDay(){ beginDay(state.day+1); }
@@ -866,7 +1100,10 @@ function renderOrderScreen(){
   const order = state.dayOrders[state.dayIndex];
   const isPractice = state.mode==='practice';
   document.getElementById('practice-banner').style.display = isPractice ? 'block' : 'none';
-  document.getElementById('day-header').style.display = isPractice ? 'none' : 'flex';
+  document.getElementById('day-header').style.display = 'flex';
+  document.getElementById('pill-day').style.display = isPractice ? 'none' : '';
+  document.getElementById('pill-order').style.display = isPractice ? 'none' : '';
+  document.getElementById('pill-coins').style.display = isPractice ? 'none' : '';
   if(!isPractice){
     document.getElementById('pill-day').textContent = `Day ${state.day}`;
     document.getElementById('pill-order').textContent = `Order ${state.dayIndex+1}/${state.dayOrders.length}`;
@@ -978,6 +1215,7 @@ function nextOrder(){
     // retry the same kind of problem with fresh numbers until they get it right
     state.dayOrders[state.dayIndex] = regenerateSameType(currentOrder, state.day);
     state.answeredCurrent = false;
+    resetHelperTools(state.dayOrders[state.dayIndex]);
     saveGame();
     renderOrderScreen();
     return;
@@ -987,6 +1225,7 @@ function nextOrder(){
   if(state.dayIndex >= state.dayOrders.length){
     goToScreen('daysummary');
   } else {
+    resetHelperTools(state.dayOrders[state.dayIndex]);
     saveGame();
     renderOrderScreen();
   }
@@ -1127,6 +1366,294 @@ function applyPaint(){
     appEl.style.background = p.bg;
   }
   renderBackdrop();
+}
+
+/* ===================== HELPER TOOLS: annotate + reference sheet ===================== */
+let annotateColor = '#5C3A21';
+let toolState = {
+  activeTab: 'tape',
+  tapeDiagrams: [{parts:5, label:null, shaded:new Set()}],
+  areaConfig: {rows:4, cols:4},
+  areaRows: 4,
+  areaCols: 4,
+  areaShadedRows: 0,
+  areaShadedCols: 0,
+};
+let annotateDrawing = false;
+let dragState = { active:false, offsetX:0, offsetY:0, attached:false };
+let annotateListenersAttached = false;
+let annotateLastX = 0, annotateLastY = 0;
+
+
+function sizeAnnotateCanvas(){
+  const canvas = document.getElementById('annotate-canvas');
+  const appEl = document.querySelector('.app');
+  const rect = appEl.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+}
+
+function attachAnnotateListeners(){
+  if(annotateListenersAttached) return;
+  annotateListenersAttached = true;
+  const canvas = document.getElementById('annotate-canvas');
+  const getPos = (evt) => {
+    const rect = canvas.getBoundingClientRect();
+    return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
+  };
+  canvas.addEventListener('pointerdown', (evt)=>{
+    annotateDrawing = true;
+    const p = getPos(evt);
+    annotateLastX = p.x; annotateLastY = p.y;
+    if(canvas.setPointerCapture) canvas.setPointerCapture(evt.pointerId);
+  });
+  canvas.addEventListener('pointermove', (evt)=>{
+    if(!annotateDrawing) return;
+    const p = getPos(evt);
+    const ctx = canvas.getContext('2d');
+    if(!ctx) return;
+    ctx.strokeStyle = annotateColor;
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(annotateLastX, annotateLastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    annotateLastX = p.x; annotateLastY = p.y;
+  });
+  const stop = ()=>{ annotateDrawing = false; };
+  canvas.addEventListener('pointerup', stop);
+  canvas.addEventListener('pointerleave', stop);
+  canvas.addEventListener('pointercancel', stop);
+}
+
+function toggleAnnotate(){
+  const overlay = document.getElementById('annotate-overlay');
+  const isActive = overlay.classList.contains('active');
+  if(isActive){
+    overlay.classList.remove('active');
+  } else {
+    document.getElementById('tools-overlay').classList.remove('active');
+    overlay.classList.add('active');
+    sizeAnnotateCanvas();
+    attachAnnotateListeners();
+  }
+}
+function setAnnotateColor(btn, color){
+  annotateColor = color;
+  document.querySelectorAll('.annotate-color').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function clearAnnotate(){
+  const canvas = document.getElementById('annotate-canvas');
+  if(!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  if(!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+function attachDragHandlers(){
+  if(dragState.attached) return;
+  dragState.attached = true;
+  const handle = document.getElementById('tools-drag-handle');
+  const card = document.getElementById('tools-card');
+  const appEl = document.querySelector('.app');
+
+  handle.addEventListener('pointerdown', (evt)=>{
+    if(evt.target.closest('.reference-close')) return; // don't start a drag from the close button
+    const cardRect = card.getBoundingClientRect();
+    const appRect = appEl.getBoundingClientRect();
+    dragState.active = true;
+    dragState.offsetX = evt.clientX - cardRect.left;
+    dragState.offsetY = evt.clientY - cardRect.top;
+    // switch from the default percentage-based position to explicit px, anchored to the app container
+    card.style.left = (cardRect.left - appRect.left) + 'px';
+    card.style.top = (cardRect.top - appRect.top) + 'px';
+    if(handle.setPointerCapture) handle.setPointerCapture(evt.pointerId);
+  });
+  handle.addEventListener('pointermove', (evt)=>{
+    if(!dragState.active) return;
+    const appRect = appEl.getBoundingClientRect();
+    const cardW = card.offsetWidth, cardH = card.offsetHeight;
+    let newLeft = evt.clientX - appRect.left - dragState.offsetX;
+    let newTop = evt.clientY - appRect.top - dragState.offsetY;
+    newLeft = Math.max(0, Math.min(appRect.width - cardW, newLeft));
+    newTop = Math.max(0, Math.min(appRect.height - cardH, newTop));
+    card.style.left = newLeft + 'px';
+    card.style.top = newTop + 'px';
+  });
+  const stopDrag = ()=>{ dragState.active = false; };
+  handle.addEventListener('pointerup', stopDrag);
+  handle.addEventListener('pointerleave', stopDrag);
+  handle.addEventListener('pointercancel', stopDrag);
+}
+
+function toggleTools(){
+  const overlay = document.getElementById('tools-overlay');
+  const isActive = overlay.classList.contains('active');
+  if(isActive){
+    overlay.classList.remove('active');
+  } else {
+    document.getElementById('annotate-overlay').classList.remove('active');
+    overlay.classList.add('active');
+    attachDragHandlers();
+    renderTapeDiagrams();
+    renderAreaModel();
+  }
+}
+function setToolsTab(tab){
+  toolState.activeTab = tab;
+  ['tape','area','reference'].forEach(t=>{
+    document.getElementById('tools-tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('tools-panel-'+t).style.display = (t===tab) ? '' : 'none';
+  });
+}
+
+/* ---- Tape diagram tool ---- */
+function renderTapeDiagrams(){
+  const container = document.getElementById('tape-diagrams-container');
+  container.innerHTML = '';
+  toolState.tapeDiagrams.forEach((d, idx)=>{
+    const block = document.createElement('div');
+    block.className = 'tape-block';
+
+    if(d.label){
+      const label = document.createElement('div');
+      label.className = 'tape-block-label';
+      label.textContent = d.label;
+      block.appendChild(label);
+    }
+
+    const stepper = document.createElement('div');
+    stepper.className = 'stepper-group';
+    stepper.innerHTML = `
+      <span>Split into</span>
+      <button class="stepper-btn" onclick="adjustTapeParts(${idx},-1)">−</button>
+      <span id="tape-parts-label-${idx}">${d.parts}</span>
+      <button class="stepper-btn" onclick="adjustTapeParts(${idx},1)">+</button>
+      <span>parts</span>
+    `;
+    block.appendChild(stepper);
+
+    const bar = document.createElement('div');
+    bar.className = 'tape-bar';
+    bar.id = `tape-bar-${idx}`;
+    for(let i=0;i<d.parts;i++){
+      const seg = document.createElement('div');
+      seg.className = 'tape-segment' + (d.shaded.has(i) ? ' shaded' : '');
+      seg.onclick = ()=>toggleTapeSegment(idx, i);
+      bar.appendChild(seg);
+    }
+    block.appendChild(bar);
+
+    const readout = document.createElement('div');
+    readout.className = 'tool-readout';
+    readout.id = `tape-readout-${idx}`;
+    readout.textContent = `${d.shaded.size} / ${d.parts} shaded`;
+    block.appendChild(readout);
+
+    container.appendChild(block);
+  });
+}
+function adjustTapeParts(idx, delta){
+  const d = toolState.tapeDiagrams[idx];
+  if(!d) return;
+  const next = Math.max(2, Math.min(12, d.parts + delta));
+  d.parts = next;
+  d.shaded = new Set([...d.shaded].filter(i=>i<next));
+  renderTapeDiagrams();
+}
+function toggleTapeSegment(idx, i){
+  const d = toolState.tapeDiagrams[idx];
+  if(!d) return;
+  if(d.shaded.has(i)) d.shaded.delete(i);
+  else d.shaded.add(i);
+  renderTapeDiagrams();
+}
+function resetAllTapeDiagrams(){
+  toolState.tapeDiagrams.forEach(d=>{ d.shaded = new Set(); });
+  renderTapeDiagrams();
+}
+
+/* ---- Area model tool ---- */
+function renderAreaModel(){
+  const grid = document.getElementById('area-grid');
+  grid.innerHTML = '';
+  grid.style.gridTemplateColumns = `repeat(${toolState.areaCols}, 1fr)`;
+  grid.style.gridTemplateRows = `repeat(${toolState.areaRows}, 1fr)`;
+  for(let r=0;r<toolState.areaRows;r++){
+    for(let c=0;c<toolState.areaCols;c++){
+      const cell = document.createElement('div');
+      const rowShaded = r < toolState.areaShadedRows;
+      const colShaded = c < toolState.areaShadedCols;
+      let cls = 'area-cell';
+      if(rowShaded && colShaded) cls += ' both-shaded';
+      else if(rowShaded) cls += ' row-shaded';
+      else if(colShaded) cls += ' col-shaded';
+      cell.className = cls;
+      grid.appendChild(cell);
+    }
+  }
+  document.getElementById('area-rows-label').textContent = toolState.areaRows;
+  document.getElementById('area-cols-label').textContent = toolState.areaCols;
+  document.getElementById('area-shaded-rows-label').textContent = toolState.areaShadedRows;
+  document.getElementById('area-shaded-cols-label').textContent = toolState.areaShadedCols;
+  const total = toolState.areaRows * toolState.areaCols;
+  const product = toolState.areaShadedRows * toolState.areaShadedCols;
+  document.getElementById('area-readout').textContent = `${product}/${total} cells double-shaded`;
+}
+function adjustAreaRows(delta){
+  const next = Math.max(2, Math.min(12, toolState.areaRows + delta));
+  toolState.areaRows = next;
+  if(toolState.areaShadedRows > next) toolState.areaShadedRows = next;
+  renderAreaModel();
+}
+function adjustAreaCols(delta){
+  const next = Math.max(2, Math.min(12, toolState.areaCols + delta));
+  toolState.areaCols = next;
+  if(toolState.areaShadedCols > next) toolState.areaShadedCols = next;
+  renderAreaModel();
+}
+function adjustAreaShadedRows(delta){
+  const next = Math.max(0, Math.min(toolState.areaRows, toolState.areaShadedRows + delta));
+  toolState.areaShadedRows = next;
+  renderAreaModel();
+}
+function adjustAreaShadedCols(delta){
+  const next = Math.max(0, Math.min(toolState.areaCols, toolState.areaShadedCols + delta));
+  toolState.areaShadedCols = next;
+  renderAreaModel();
+}
+function resetAreaModel(){
+  toolState.areaShadedRows = 0;
+  toolState.areaShadedCols = 0;
+  renderAreaModel();
+}
+
+function resetHelperTools(order){
+  clearAnnotate();
+  const config = (order && order.toolConfig) || { tape:[{parts:5, label:null}], area:{rows:4, cols:4} };
+
+  toolState.areaConfig = config.area;
+  const tapeList = config.tape || [];
+  toolState.tapeDiagrams = tapeList.map(t => ({ parts:t.parts, label:t.label||null, shaded:new Set() }));
+  toolState.areaRows = config.area ? config.area.rows : 4;
+  toolState.areaCols = config.area ? config.area.cols : 4;
+  toolState.areaShadedRows = 0;
+  toolState.areaShadedCols = 0;
+
+  const tapeAvailable = tapeList.length > 0;
+  const areaAvailable = !!config.area;
+  document.getElementById('tools-tab-tape').style.display = tapeAvailable ? '' : 'none';
+  document.getElementById('tools-tab-area').style.display = areaAvailable ? '' : 'none';
+
+  // if the currently active tab is no longer relevant, switch to one that is
+  if(toolState.activeTab==='tape' && !tapeAvailable) setToolsTab(areaAvailable ? 'area' : 'reference');
+  else if(toolState.activeTab==='area' && !areaAvailable) setToolsTab(tapeAvailable ? 'tape' : 'reference');
+  else setToolsTab(toolState.activeTab);
+
+  renderTapeDiagrams();
+  renderAreaModel();
 }
 
 /* ===================== INIT ===================== */
